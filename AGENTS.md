@@ -42,19 +42,15 @@
    skills : specific agentic skills to use 
    expected outcome : Human defined outcome
    Done when : tell the agents what are the needed output to achieve the goal
-8. **Update the workspace status with artifacts.** The workspace status is
-   the report that The_Architect writes every morning. Publish the status
-   of the day as an artifact. Update the artifact of the plan to match it.
-   The artifacts take the place of a direct entry in the report.
-9. **Start from the GitHub issues.** All work starts from an
+8. **Start from the GitHub issues.** All work starts from an
    issue in the GitHub repository of the project. If no issue
    exists for the work, the agent writes one first. When a new
    session starts in a repository, the agent lists the open
    issues of that repository and reminds the human of them.
-10. **Agents never write code unless the specification describes that
-    code in written English, and only after the explicit instruction of
-    the human.**
-11. **Delete each branch after its merge, and keep each open branch
+9. **Agents never write code unless the specification describes that
+   code in written English, and only after the explicit instruction of
+   the human.**
+10. **Delete each branch after its merge, and keep each open branch
     current.** When the pull request of a branch is merged into the main
     branch, the agent deletes that branch, on GitHub and on the local
     computer. No merged branch stays. While a branch is not merged into

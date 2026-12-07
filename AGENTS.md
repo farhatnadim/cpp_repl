@@ -35,13 +35,13 @@
    that implemented the plan, and is empty while `implemented` is `no`.
    The agent that writes a plan adds its row in the same merge request.
    The agent that implements the plan updates its row.
-7. Every Objective.md show follow the following general template 
+7. Every Objective.md should follow the following general template 
    Objective section, that states the objective of the task, regardless of how small it is
    a Context  section provides context and contains resources for the agent to use that are predefined
-   an approach section a human prefered approach to solve the problem, it can be left empty
+   an approach section a human preferred approach to solve the problem, it can be left empty
    skills : specific agentic skills to use 
    expected outcome : Human defined outcome
-   Done when : tell the agents what are the needed ouptut to achieve the goal
+   Done when : tell the agents what are the needed output to achieve the goal
 8. **Update the workspace status with artifacts.** The workspace status is
    the report that The_Architect writes every morning. Publish the status
    of the day as an artifact. Update the artifact of the plan to match it.

@@ -68,9 +68,8 @@ added if needed.
 
 <!-- architect:rules end -->
 
-Guidance for AI agents working in this repository. In the author's workspace
-the directory above holds a workspace-level `AGENTS.md`, which still applies
-(a clone has none); this file adds what is specific to cpp_repl.
+Guidance for AI agents working in this repository. The shared rules above
+apply; the sections below add what is specific to cpp_repl.
 
 ## What this project is
 
@@ -96,27 +95,25 @@ and the tutorial moves its pin.
 
 ## Who writes the code
 
-The workspace rule applies: the user writes the code, agents assist. On
-2026-10-13 the user granted Claude the v0.1 implementation: scaffold, front
-end, profiles, Docker images, tests and benchmark. The grant covered v0.1.
-Later features follow the workspace rule unless the user extends it. Fixing
-a bug found in review stays in scope.
+The shared rules above say when an agent writes code. In this repository,
+these instructions stand:
 
-The plugin's skills are a standing grant, given on 2026-10-14, for whoever
-runs them:
-- An agent running `add-library` or `add-printer` writes the profile, prelude,
-  printers, example and check report those skills describe.
-- An agent running `contribute-profile` in this repository writes a built-in
-  profile: its module and header under `src/cpp_repl/profiles/<name>/`, its
-  test, golden session, example and README row, and its line in
-  `PRELUDE_NAMES` and in `docker.py`'s environment list.
+- **The plugin's skills, for whoever runs them.** The text of a skill is the
+  specification of the files that the skill names.
+  - An agent running `add-library` or `add-printer` writes the profile,
+    prelude, printers, example and check report those skills describe.
+  - An agent running `contribute-profile` in this repository writes a
+    built-in profile: its module and header under
+    `src/cpp_repl/profiles/<name>/`, its test, golden session, example and
+    README row, and its line in `PRELUDE_NAMES` and in `docker.py`'s
+    environment list.
+- **A fix for a bug that the review of an agent's own pull request finds.**
+  The agent writes the fix on the branch of that pull request. The review
+  states the bug, and the fix brings the code to what its specification
+  says. A change that goes further is new code.
 
-On 2026-10-19 the user granted Claude the MCP server (issue #20): `cpp-repl
---mcp` in `src/cpp_repl/mcp.py` and `cli.py`, its manifest entry, tests, eval
-case and documentation. The grant covered that feature.
-
-The rest of the front end (lexer, sources, session, backend, config) follows
-the rule above.
+No other instruction stands. For all other code, an agent follows the shared
+rules above.
 
 ## Layout
 
@@ -151,6 +148,8 @@ the rule above.
 | `skills/` | the plugin's skills: a `SKILL.md` each, with `reference/`, `scripts/` and `templates/` where the skill has them |
 | `evals/` | `claude plugin eval` cases for the skills, and `headless.py`, which runs them with `claude -p`; results go to `evals/results/` (ignored) |
 | `.github/workflows/` | `check.yml` (the suite and the wheel on a pull request), `release.yml` (a tag's wheel and GitHub release), `track.yml` (clang-repl's snapshot and release, weekly) |
+| `Objectives/` | one folder per objective, `<N>-<short-name>/`: its `Objective.md`, written by a human, and the resources of that objective |
+| `plans/`, `plans.csv` | one plan per file, `objective-<N>-<short-name>.md`; `plans.csv` lists every plan in one row, with the commit that implemented it |
 
 ## Commands
 
@@ -215,10 +214,11 @@ for the user and for agents alike.
   PyPI waits: the workflow's publish job runs once the repository variable
   `PYPI_PUBLISH` is `true` and pypi.org has the pending publisher, through
   trusted publishing. A tag never moves: a botched release is the next
-  patch number. The plugin keeps tracking main: `plugin.json` names no
-  version, so an install follows the commits.
-- **GOALS.md** stays the roadmap summary the workspace status tool reads; the
-  board holds the work.
+  patch number. The plugin has no version of its own: `plugin.json` names
+  none, and an installed copy stays at its commit of main until
+  `claude plugin marketplace update cpp-repl` and
+  `claude plugin update cpp-repl@cpp-repl` run.
+- **GOALS.md** is the roadmap summary; the board holds the work.
 
 ## Tracking clang-repl
 

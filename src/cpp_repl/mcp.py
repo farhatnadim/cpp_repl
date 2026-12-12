@@ -27,12 +27,11 @@ JSON in place of the text.
 import io
 import json
 import sys
-from pathlib import Path
 
 from . import __version__
 from .config import ConfigError
 from .server import run_request
-from .session import Output, SessionError
+from .session import Output, SessionError, command_path
 from .sources import inputs_from_cpp, inputs_from_repl, is_cpp
 
 PROTOCOL_VERSIONS = ('2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25')
@@ -253,7 +252,7 @@ class _Server:
 
     def where(self, path):
         """path, relative to the session's directory unless it is absolute."""
-        path = Path(path).expanduser()
+        path = command_path(path)
         return path if path.is_absolute() else self.session.cwd / path
 
     def inputs(self, text, name, path=None):

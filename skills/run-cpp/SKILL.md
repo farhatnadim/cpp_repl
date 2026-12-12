@@ -128,7 +128,8 @@ before its `return`.
     an exception nothing caught (`[uncaught exception: std::out_of_range:
     ...]`);
   - otherwise 124 when an input ran past `--timeout`;
-  - otherwise 1 when an input failed to compile or link;
+  - otherwise 1 when an input failed to compile or link, or a `%save`,
+    `%save-cpp` or `%load` could not write or read its file;
   - otherwise 0.
 
   Exit 2 means cpp-repl could not start: no clang-repl 23 or newer, a flag it

@@ -119,7 +119,10 @@ def command_path(text):
     """The path that a command names: a leading ~ or ~user expanded as a
     shell expands it. A ~ or ~user that has no home directory stays as
     typed."""
-    return Path(os.path.expanduser(text))
+    try:
+        return Path(os.path.expanduser(text))
+    except ValueError:   # a NUL byte or a lone surrogate in ~user, which no user name holds
+        return Path(text)
 
 
 def _reason(error):
@@ -184,7 +187,8 @@ class JsonOutput(Output):
     (cpp-repl --json): {"input": N, "file": PATH, "line": N, "status": S,
     "seconds": T, "run_seconds": T, "output": TEXT, "notes": [TEXT, ...],
     "returned": N}, where status is the first of ok, error (it did not
-    compile), link, exception (one left the input uncaught), crash, exit (the
+    compile, or a %save, %save-cpp or %load could not write or read its
+    file), link, exception (one left the input uncaught), crash, exit (the
     program called exit()), stuck, timeout or interrupted, run_seconds is how
     long a statement's code ran, compiling it apart (a declaration at file
     scope has none), and returned is main's return value when the input
@@ -989,7 +993,7 @@ class Session:
             else:
                 try:
                     inputs = inputs_from_file(command_path(arg), skip=self.prelude_names)
-                except (OSError, ValueError) as e:   # ValueError: a file that does not decode
+                except (OSError, ValueError) as e:   # ValueError: a file that does not decode, a NUL in the path
                     return self._command_failed(f'%load: cannot read {arg}: {_reason(e)}\n')
                 return self.run_inputs(inputs, echo=True) or not self.batch
         elif name == '%lib':

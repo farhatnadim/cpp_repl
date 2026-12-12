@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -474,20 +475,22 @@ def test_save_and_save_cpp(tmp_path, monkeypatch, made):
 
 
 @pytest.mark.parametrize('command', ['%save', '%save-cpp'])
-@pytest.mark.parametrize('target', ['missing directory', 'directory', 'unknown user'])
+@pytest.mark.parametrize('target', ['missing directory', 'directory', 'unknown user', 'NUL in ~user'])
 def test_a_save_that_cannot_write_keeps_the_session(tmp_path, monkeypatch, made, command, target):
     """A %save or %save-cpp that cannot write its file gives one line and
     counts as a failed input. The journal is the same, and the next input
-    runs. A ~user with no home directory stays as typed."""
+    runs. A ~user with no home directory stays as typed, and so does a
+    ~user with a NUL byte, which no user name holds."""
     monkeypatch.chdir(tmp_path)
     s, stream = make(tmp_path, monkeypatch)
     made.append(s)
     assert s.run_input('say("before");')
     journal = list(s.journal)
     arg = {'missing directory': str(tmp_path / 'missing' / 'saved'), 'directory': str(tmp_path),
-           'unknown user': '~nosuchuser-cpp-repl/saved'}[target]
+           'unknown user': '~nosuchuser-cpp-repl/saved', 'NUL in ~user': '~no\0user/saved'}[target]
     assert s.run_input(f'{command} {arg}')
-    reason = 'Is a directory' if target == 'directory' else 'No such file or directory'
+    reason = {'directory': 'Is a directory',
+              'NUL in ~user': 'embedded null byte'}.get(target, 'No such file or directory')
     assert stream.getvalue().endswith(f'{command}: cannot write {arg}: {reason}\n')
     assert s.journal == journal and s.failures == 1
     assert s.run_input('say("after");')
@@ -510,6 +513,37 @@ def test_a_load_that_cannot_read_keeps_the_session(tmp_path, monkeypatch, made, 
     assert last.startswith(f'%load: cannot read {arg}: ')
     if target == 'not UTF-8':
         assert "can't decode byte 0xe9" in last
+    assert s.journal == [] and s.failures == 1
+    assert s.run_input('say("after");')
+    assert stream.getvalue().endswith('after\n')
+
+
+@pytest.mark.parametrize('target', ['FIFO', 'device', 'socket'])
+def test_a_load_of_a_file_that_is_not_regular_reads_nothing(tmp_path, monkeypatch, made, target):
+    """%load reads a regular file only: a FIFO, a device or a socket gives
+    one line at once, with no wait for a writer, and counts as a failed
+    input. The next input runs."""
+    monkeypatch.chdir(tmp_path)
+    s, stream = make(tmp_path, monkeypatch)
+    made.append(s)
+    if target == 'FIFO':
+        os.mkfifo('fifo')
+    elif target == 'socket':
+        with socket.socket(socket.AF_UNIX) as listener:
+            listener.bind('sock')   # a relative path, as a socket's path holds 107 bytes; the file stays
+    arg = {'FIFO': 'fifo', 'device': '/dev/null', 'socket': 'sock'}[target]
+
+    def waited(signum, frame):
+        pytest.fail(f'%load {arg} waited 10 s')
+
+    previous = signal.signal(signal.SIGALRM, waited)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, 10)
+        assert s.run_input(f'%load {arg}')
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+    assert stream.getvalue().endswith(f'%load: cannot read {arg}: not a regular file\n')
     assert s.journal == [] and s.failures == 1
     assert s.run_input('say("after");')
     assert stream.getvalue().endswith('after\n')

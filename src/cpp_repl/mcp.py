@@ -74,7 +74,8 @@ TOOLS = [
             "the session's globals: they keep their values for the next call, and a name declared again replaces "
             'the old declaration, with a note. The result is the transcript: each input after the prompt '
             '("c++> "), its output under it, cpp-repl\'s notes in brackets, and "[exit N]" when the run\'s status '
-            'is not 0: 1 for an input that did not compile or link, 124 for one past the timeout, 134 for an '
+            'is not 0: 1 for an input that did not compile or link, or a %save, %save-cpp or %load that could '
+            'not write or read its file, 124 for one past the timeout, 134 for an '
             'uncaught exception, 139 for a crash, after which the session is rebuilt. A compile error names '
             '<input>:LINE:COL, LINE counting the lines of this call\'s code. A statement runs in about a second; the first call of a '
             'configuration takes a few seconds more. %help lists the %-commands, which run here too. With a '

@@ -218,10 +218,10 @@ its own.
      `ValueError` has the encoding errors and a path with a NUL byte.
   3. `%load` with no argument writes its usage line, as today. With an
      argument it calls `inputs_from_file` (`src/cpp_repl/sources.py`, which
-     reads the file) with no test of the path before the call, and it catches
-     `OSError` and `ValueError` from that call. A missing file, a directory, a
-     file that the user cannot read and a file that does not decode give the
-     line of item 4. The inputs run after the call, outside the catch.
+     reads the file, item 7), and it catches `OSError` and `ValueError` from
+     that call. A missing file, a directory, a file that the user cannot
+     read, a file that does not decode, a FIFO, a device and a socket give
+     the line of item 4. The inputs run after the call, outside the catch.
   4. The line is `NAME: cannot write PATH: REASON` for `%save` and
      `%save-cpp`, and `NAME: cannot read PATH: REASON` for `%load`. PATH is
      the argument as typed. REASON is the `strerror` of the error, or its text
@@ -233,19 +233,56 @@ its own.
      with `isError`. The `tainted` flag does not change.
   6. `%lib` changes in the helper only. clang-repl reports a library that it
      cannot load, as today.
-- *Scope.* B1 keeps the servers for the errors of these commands. Issue 15 has
-  the other exceptions of the servers. B1 corrects the `%load` half of
-  issue 13. No test and no document holds the present answers.
+  7. `inputs_from_file` reads its file through a new helper of
+     `sources.py`, `read_regular`, which reads a regular file only. The
+     helper opens the file with `O_NONBLOCK`, so that the open of a FIFO
+     does not wait for a writer. Then `fstat` gives the type of the open
+     file, before the read. A directory raises `IsADirectoryError`, whose
+     `strerror` is `Is a directory`. A FIFO, a device and a socket raise
+     `OSError` with the text `not a regular file`, and the helper reads
+     nothing from them. The open of a socket fails with `ENXIO`, and the
+     helper gives the same `OSError` for it. The command line tests its
+     files with `is_file()` before it reads them (`src/cpp_repl/cli.py`), so
+     its files read as before.
+  8. The texts that define the exit status 1 and the `--json` status
+     `error` name the file commands too: the epilog of `--help`
+     (`src/cpp_repl/cli.py`), the description of the MCP tool `run_cpp`
+     (`src/cpp_repl/mcp.py`), the docstring of `JsonOutput`
+     (`src/cpp_repl/session.py`), `docs/usage.md`, the skill `run-cpp`
+     (`skills/run-cpp/SKILL.md`) and tutorial 04
+     (`docs/tutorials/04-scripts-and-agents.md`). Each one says that 1, or
+     `error`, is an input that did not compile or link, or a `%save`,
+     `%save-cpp` or `%load` that could not write or read its file.
+- *Scope.* B1 keeps the servers for the errors of these commands. Issue 15
+  ([#69](https://github.com/farhatnadim/cpp_repl/issues/69)) has the other
+  exceptions of the servers, with a NUL byte in the path of `run_cpp_file`.
+  B1 corrects the `%load` half of issue 13
+  ([#67](https://github.com/farhatnadim/cpp_repl/issues/67)).
+  [#87](https://github.com/farhatnadim/cpp_repl/issues/87) has a failed
+  `%save` that leaves an existing file empty, and
+  [#88](https://github.com/farhatnadim/cpp_repl/issues/88) has a `%save` to a
+  FIFO and `run_cpp_file` with a FIFO or a device. No test and no document
+  holds the present answers.
 - *Tests.* `tests/test_session.py`, with its `make()` over the fake
   clang-repl: `%save` and `%save-cpp` into a missing directory, with a
-  directory as the target and with `~nosuchuser`; `%load` of a missing file,
-  of a directory and of a file that is not UTF-8. Each prints one line, the
-  journal is the same, and the next input runs. One test, beside the tests of
-  `--batch` and `--json`: a `.repl` file with a failed `%save` ends `--batch`
-  with status 1 and gives a `--json` record with the status `error`.
-  `tests/test_mcp.py`, with its `Client`: `save_cpp` into a missing directory,
-  and `save_cpp` and `run_cpp_file` with `~nosuchuser`, answer with `isError`,
-  and the next call gets its answer.
+  directory as the target, with `~nosuchuser` and with a NUL byte in
+  `~user`; `%load` of a missing file, of a directory and of a file that is
+  not UTF-8. Each prints one line, the journal is the same, and the next
+  input runs. `%load` of a FIFO, of a device (`/dev/null`) and of a socket
+  prints `not a regular file` at once: an alarm fails the test when the
+  command waits 10 s. One test, beside the tests of `--batch` and `--json`:
+  a `.repl` file with a failed `%save` ends `--batch` with status 1 and gives
+  a `--json` record with the status `error`. `tests/test_mcp.py`, with its
+  `Client`: `save_cpp` into a missing directory, and `save_cpp` and
+  `run_cpp_file` with `~nosuchuser`, answer with `isError`, and the next call
+  gets its answer. `run_cpp` with `%load /dev/stdin` answers with `isError`
+  and `not a regular file`, and the next call gets its answer.
+- *Amendment.* On 2026-12-12, after the review of the fix, the owner changed
+  item 3 and added items 7 and 8. The review found that `%load` of a FIFO
+  waited without end, that `%load /dev/stdin` made the MCP server read its
+  own requests as C++, and that the texts of status 1 named a failed compile
+  or link only. The same review found that a NUL byte in `~user` made the
+  helper of item 1 raise `ValueError`: the tests hold that case now.
 
 **B2. cpp-repl starts with libstdc++ 12.**
 

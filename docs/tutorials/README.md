@@ -12,14 +12,14 @@ Six short walks through cpp-repl, each a few minutes, in this order:
 | [libtorch on the GPU](06-libtorch.md) | `-p torch`: tensors on the GPU, a transformer block as a module, training steps, errors and what replays, timing, the saved program |
 
 For OpenUSD, the
-[openusd-tutorial walkthrough](https://github.com/farhatnadim/openusd-tutorial/blob/repl/repl/TUTORIAL.md)
+[openusd-tutorial walkthrough](https://github.com/farhatnadim/openusd-tutorial/blob/main/repl/TUTORIAL.md)
 explores a lesson at the prompt with `-p usd`.
 
 ## What they need
 
 cpp-repl (a release's wheel, as the README installs it; a clone's `bin/cpp-repl`;
 or the Claude Code plugin's copy) and a clang-repl 23 or newer: `clang-23` and `clang-tools-23`
-from apt.llvm.org, or `make docker` and `cpp-repl --docker`. Tutorial 03 also
+from apt.llvm.org, or `cpp-repl --docker`, which offers to build the image. Tutorial 03 also
 uses Eigen, glm, zlib and CMake; tutorial 06 uses libtorch (`pip install torch`, or
 the libtorch zip with `TORCH_ROOT` set), and shows the GPU where there is one.
 

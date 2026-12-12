@@ -1,5 +1,5 @@
-# The C++ the README says you can type, each construct once, on clang-repl
-# 18, 23 and 24 alike (the ends of a program are integration tests). Run as
+# The C++ that docs/limits.md says you can type, each construct once, on
+# clang-repl 23 and 24 alike (the ends of a program are integration tests). Run as
 # a golden: cpp-repl --batch runs the prompt lines and must print the rest.
 c++> template <class T> concept Num = std::is_arithmetic_v<T>;
 c++> auto add(Num auto a, Num auto b) { return a + b; }

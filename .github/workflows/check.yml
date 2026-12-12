@@ -1,7 +1,7 @@
 # make check-docker on every pull request and on main: the test suite inside
 # cpp-repl:llvm23, built here from src/cpp_repl/docker/Dockerfile, then claude plugin
-# validate. The image is the environment the README documents the suite
-# passing in: clang-repl 23 from apt.llvm.org, compiling against GCC 13 as on
+# validate. The image is the environment that docs/development.md documents
+# the suite passing in: clang-repl 23 from apt.llvm.org, compiling against GCC 13 as on
 # the author's machine. On the runner itself clang-23 picks GCC 14, and the
 # tutorials' transcripts, which show libstdc++'s paths, differ.
 #

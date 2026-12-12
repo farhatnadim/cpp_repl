@@ -17,7 +17,7 @@ from `openusd-tutorial/repl/usd-repl`.
 - [x] Docker images: clang-repl 23 from apt.llvm.org, the snapshot, the bench image; `cpp-repl --docker`
 - [x] `%time`, `%timeit`, `%flags`; Tab completion from every included header
 - [x] Benchmark: NumPy vs Eigen in the REPL vs native Eigen, results in `bench/README.md`
-- [x] README with a demo, install, profiles, the compat table and the benchmark summary
+- [x] README as a front page: what clang-repl gets wrong, a table of recorded runs, a session, the install, the limits and the open work; the reference in `docs/` (2026-12-12)
 - [x] Claude Code plugin: `add-library`, `add-printer` and `contribute-profile` skills, with probe and check scripts, tests and evals
 - [x] `glm` profile, made by `contribute-profile` as the worked example of a contributed profile
 - [x] `torch` profile: libtorch with CUDA, tensors and errors printed short, tutorial 06

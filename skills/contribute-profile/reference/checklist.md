@@ -12,7 +12,8 @@ profile name, a Python identifier; `<NAME>` is the same in upper case.
 | `tests/sessions/<name>.session` | new: golden transcript, `# args: -p <name>`, `# requires: profile=<name>` | `make test-host` runs it, and skips it where the profile cannot start. |
 | `tests/test_config.py` | add `test_<name>_profile`, from `templates/test_snippet.py` | The profile configures without clang-repl, or skips where the library is missing. |
 | `examples/<name>.repl` | new: the example, with the command as its first comment line | The README points at it, and users try it first. |
-| `README.md` | a row in the "Profiles" table, and "Limits" when needed | What `-p <name>` adds, and how the library is found. |
+| `README.md` | a short row in the "Profiles" table | What `-p <name>` adds, how values print, and how the library is found. |
+| `docs/configuration.md`, `docs/limits.md` | the row in full in the "Profiles" table; a line in "Limits" when needed | The reference that the README links. |
 | `src/cpp_repl/docker.py` | add `'<NAME>_ROOT'` to the names `docker_command` passes with `-e` | Under `--docker`, the profile's `configure()` runs again inside the container and reads the variable there. |
 | `src/cpp_repl/docker/Dockerfile` | only with the maintainer's agreement: the apt package in the `base` stage | It changes `DOCKERFILE_SHA`, so every user's image reads as stale until they rebuild it. |
 
@@ -33,5 +34,6 @@ Nothing else needs to change:
       skips), the wheel, and `claude plugin validate`, whose warning about
       the root `CLAUDE.md` is expected. `make test-docker` too, when the
       image exists.
-- [ ] The README row reads like the other rows: what it adds, how
+- [ ] The rows of the README and of `docs/configuration.md` read like the
+      other rows: what it adds, how
       values print, how the library is found.

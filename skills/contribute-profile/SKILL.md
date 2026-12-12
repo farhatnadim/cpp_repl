@@ -99,12 +99,13 @@ Copy `<lib>_repl.h` to `src/cpp_repl/profiles/<name>/cpp_repl_<name>.h`.
 
 ## 5. Document it
 
-- **The README's "Profiles" table:** one row saying what `-p <name>` adds,
-  how values print, and how the library is found.
+- **The README's "Profiles" table:** one short row saying what
+  `-p <name>` adds, how values print, and how the library is found.
+- **The "Profiles" table of `docs/configuration.md`:** the same row in full.
 - **`examples/<name>.repl`:** from the user profile's example. Its first line
   is a comment with the command: `cpp-repl -p <name> examples/<name>.repl`.
-- **The README's "Limits":** when the library has a catch, such as a
-  standard it needs (`std = "gnu++20"`).
+- **The "Limits" of `docs/limits.md`:** when the library has a catch, such
+  as a standard it needs (`std = "gnu++20"`).
 
 ## 6. Docker
 

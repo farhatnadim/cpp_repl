@@ -35,8 +35,8 @@ Compiler flags go to clang as they are: -I DIR, -isystem DIR, -iquote DIR,
 -std=..., -stdlib=libc++, -include FILE (a prelude of your own), -isysroot DIR,
 --sysroot DIR, --gcc-toolchain=DIR, -nostdinc, -nostdinc++, -m..., -f...,
 -W..., -w, -pedantic, -g, -pthread; -fsanitize is refused. A cpp-repl.toml in
-the working directory or above adds its own (see the README). Inside the REPL,
-%help lists the commands.
+the working directory or above adds its own (see docs/configuration.md).
+Inside the REPL, %help lists the commands.
 
 Exit status after running files: what the program ended with, when it did:
 main()'s return value, exit(N)'s N, or 128 + the signal that killed it (139

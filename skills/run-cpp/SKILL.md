@@ -163,11 +163,20 @@ before its `return`.
   - `show` and `keep` are the prelude's.
   - A lambda cannot capture a global. cpp-repl drops `[x]`, `[&x]`, `[=]` and
     `[&]` with a note, and the lambda reads the global as it is when called.
-  - An init-capture that is not a constant (`[v = base]`) holds zero, which
-    is a clang-repl limit. Use a constant, a `std::function`, or a function.
+- **State with internal linkage starts again in each input,** a limit of
+  clang-repl: a file-scope `static` variable, a variable in an unnamed
+  namespace, the state of a `mutable` lambda, and an init-capture that is not
+  a constant (`[v = base]` holds zero). With a dynamic initialiser, the copy
+  reads zero bytes: a file-scope `static std::map` is empty, and an insert
+  into it crashes clang-repl. In a `.cpp` file, the `static` locals and the
+  `mutable` lambdas of `main()` start again too. A plain global, an `inline`
+  variable, a `std::function` and a lambda inside a function keep their state.
 - **`return N;`** ends the program with N.
 - **Multi-line blocks** group into inputs as they would when typed: an `if`
   waits for its `else`, a function head for its body.
+- **In piped input, keep one statement on each line,** or end the line with
+  the operator: `int total = a +`, then `b;`. A line that ends a complete
+  statement is one input.
 
 ## 6. Handing code back
 

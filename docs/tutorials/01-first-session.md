@@ -21,8 +21,8 @@ The first line says which clang-repl runs, the C++ standard, the
 optimisation level and the working directory. The first start of a
 configuration precompiles cpp-repl's headers, which takes a few seconds;
 every later start takes about half a second. Without a clang-repl 23 on the
-host, `cpp-repl --docker` runs the same in a container (`make docker` builds
-the image).
+host, `cpp-repl --docker` runs the same in a container, and it offers to
+build the image at its first run.
 
 ## Statements and values
 

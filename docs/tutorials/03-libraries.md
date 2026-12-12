@@ -50,7 +50,7 @@ mat4x4
 
 `-p usd` loads OpenUSD: a stage prints as its usda, a prim as its type,
 properties and children. The
-[openusd-tutorial walkthrough](https://github.com/farhatnadim/openusd-tutorial/blob/repl/repl/TUTORIAL.md)
+[openusd-tutorial walkthrough](https://github.com/farhatnadim/openusd-tutorial/blob/main/repl/TUTORIAL.md)
 explores a lesson with it. A profile finds its library through a variable
 (`EIGEN_ROOT`, `GLM_ROOT`, `USD_ROOT`), pkg-config or the usual places, and
 says what to set when it cannot.
@@ -228,7 +228,7 @@ c++> %timeit std::accumulate(xs.begin(), xs.end(), 0.0)
 ```
 
 With `-O3 --native`, Eigen typed at the prompt runs as fast as clang++
-compiles it (the README's Speed section). The first start of each
+compiles it ([Speed](../usage.md#speed)). The first start of each
 configuration (the clang-repl, the flags, the preludes and the libraries)
 precompiles the preludes, which takes a few seconds; every start after that
 loads them in about half a second, and `%flags` names the precompiled header

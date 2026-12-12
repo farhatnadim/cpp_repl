@@ -80,7 +80,7 @@ keeps a journal so that a crash or Ctrl-C costs a replay, and converts between
 project configuration (`cpp-repl.toml`, `compile_commands.json`) point it at
 a library. It runs clang-repl 23 and newer; Docker images carry the release
 and LLVM's snapshot. It installs from the wheel of a GitHub release
-(`pip install URL`); PyPI waits.
+(`pipx install URL` or `uv tool install URL`); PyPI waits.
 
 The repository is also a Claude Code plugin (`.claude-plugin/`). Its skills,
 in `skills/`, run C++ for an agent (`run-cpp`) and add a library to cpp-repl
@@ -104,8 +104,9 @@ these instructions stand:
     prelude, printers, example and check report those skills describe.
   - An agent running `contribute-profile` in this repository writes a
     built-in profile: its module and header under
-    `src/cpp_repl/profiles/<name>/`, its test, golden session, example and
-    README row, and its line in `PRELUDE_NAMES` and in `docker.py`'s
+    `src/cpp_repl/profiles/<name>/`, its test, golden session, example,
+    its README row and its rows in `docs/configuration.md` and
+    `docs/limits.md`, and its line in `PRELUDE_NAMES` and in `docker.py`'s
     environment list.
 - **A fix for a bug that the review of an agent's own pull request finds.**
   The agent writes the fix on the branch of that pull request. The review
@@ -138,7 +139,8 @@ rules above.
 | `bin/` | `cpp-repl` and `cpp-repl-docker`, run from the checkout |
 | `examples/` | one `.repl` session per profile, with its command on the first line |
 | `tests/` | unit tests, a fake clang-repl, golden sessions, compat probes and their results |
-| `scripts/` | `compat_table.py` and `compat_diff.py` (the README's table, a probe diff), `check_tutorial.py` (the tutorials' transcripts against runs), `parity.py` (the OpenUSD tutorial's lessons against their compiled programs), `smoke.sh` (the first test of a release on a machine), `track_issue.sh` |
+| `scripts/` | `compat_table.py` and `compat_diff.py` (the table of `docs/why-a-front-end.md`, a probe diff), `check_tutorial.py` (the transcripts of the tutorials and of the README against runs), `parity.py` (the OpenUSD tutorial's lessons against their compiled programs), `smoke.sh` (the first test of a release on a machine), `track_issue.sh` |
+| `docs/usage.md`, `configuration.md`, `claude-code.md`, `why-a-front-end.md`, `limits.md`, `development.md` | the reference that the README links |
 | `docs/tutorials/` | six walks through cpp-repl, every transcript checked against a run |
 | `docs/platforms.md` | where cpp-repl runs (Linux; WSL2 and Docker Desktop elsewhere), and how a release is smoke-tested on each machine |
 | `compare/` | one session typed into raw clang-repl and into cpp-repl, side by side |
@@ -164,10 +166,10 @@ make test-docker    # the suite inside cpp-repl:llvm23 (make test-snapshot: in t
 make wheel-check    # build the wheel with uv and run cpp-repl from it
 uv run cpp-repl     # a clone through uv: its .venv from uv.lock, nothing installed
 scripts/smoke.sh [WHEEL]   # the first test of a release on this machine: the wheel in a fresh venv, then a developer's first steps
-make tutorials      # docs/tutorials' transcripts against runs (make tutorials-update rewrites them)
+make tutorials      # the transcripts of docs/tutorials and of the README against runs (make tutorials-update rewrites them)
 make parity         # the OpenUSD lessons through cpp-repl -p usd against their compiled programs
 make compat         # what raw clang-repl does with the inputs cpp-repl rewrites (make compat-docker: in the images)
-make compat-table   # the README's "Why a front end" table, written between its markers from tests/compat/results
+make compat-table   # the table of docs/why-a-front-end.md, written between its markers from tests/compat/results
 make compat-diff    # a probe run against the checked-in results (FILE=tests/compat/results/compat-llvm-snapshot.json)
 make track          # what track.yml runs weekly: the snapshot image, the suite and the probes in it, the probes diffed
 make docker         # build cpp-repl:llvm23 (make docker-snapshot: LLVM main; make docker-bench: the benchmark's)
@@ -213,10 +215,12 @@ for the user and for agents alike.
   clang-repl 23 and makes the GitHub release with the sdist and the wheel.
   PyPI waits: the workflow's publish job runs once the repository variable
   `PYPI_PUBLISH` is `true` and pypi.org has the pending publisher, through
-  trusted publishing. A tag never moves: a botched release is the next
-  patch number. The plugin has no version of its own: `plugin.json` names
-  none, and an installed copy stays at its commit of main until
-  `claude plugin marketplace update cpp-repl` and
+  trusted publishing. From the merge of the version's pull request to the
+  end of the tag's workflow, the README names a wheel that does not exist
+  yet: `make tag` follows the merge at once. A tag never moves: a botched
+  release is the next patch number. The plugin has no version of its own:
+  `plugin.json` names none, and an installed copy stays at its commit of
+  main until `claude plugin marketplace update cpp-repl` and
   `claude plugin update cpp-repl@cpp-repl` run.
 - **GOALS.md** is the roadmap summary; the board holds the work.
 
@@ -227,7 +231,7 @@ for the user and for agents alike.
 the default image, the Dockerfile's `ARG LLVM_MAJOR` and the checked-in
 `tests/compat/results/compat-llvm23.json` follow it, and
 `tests/test_package.py` checks that they agree. `make compat-table` writes
-the README's "Why a front end" table between its markers, and a test fails
+the table of `docs/why-a-front-end.md` between its markers, and a test fails
 when the table differs from the results.
 
 `.github/workflows/track.yml` runs every Monday and on demand: the snapshot
@@ -236,8 +240,9 @@ probes run in each, and the verdicts are diffed against the checked-in
 results. A changed verdict, a failing test, or apt.llvm.org carrying the next
 major files a task issue, or adds to the open one, with the diff and the run,
 whose artifacts hold the new JSON and the test log. The snapshot never runs
-on a pull request: it changes under the branch. The tutorials' transcripts
-are recordings of one clang-repl (`<!-- clang-repl: 23 -->`), so
+on a pull request: it changes under the branch. The transcripts of the
+tutorials and of the README are recordings of one clang-repl
+(`<!-- clang-repl: 23 -->`), so
 `make test-snapshot` skips them; the probes and the rest of the suite are
 the snapshot's signal.
 
@@ -256,8 +261,9 @@ When apt.llvm.org carries the next major, say 24:
 3. `make compat-docker compat-table`: `compat-llvm24.json` joins the table,
    the snapshot moves on, `compat-llvm23.json` stays.
 4. clang-24 and clang-tools-24 on the host, `make tutorials-update`, read
-   the diff, and the tutorials' `<!-- clang-repl: 24 -->` pins.
-5. The prose that names 23: README, this file, `src/cpp_repl/docker/README.md`,
+   the diff, and the `<!-- clang-repl: 24 -->` pins of the tutorials and of
+   the README.
+5. The prose that names 23: README, `docs/`, this file, `src/cpp_repl/docker/README.md`,
    the skills, the workflows' comments.
 6. `make pr`, then a release: `DEFAULT_IMAGE` ships in the wheel.
 
@@ -303,6 +309,9 @@ with its output.
   `RLIMIT_CORE=0` or send `prctl(PR_SET_DUMPABLE, 0, 0, 0, 0);` first.
   Otherwise clang-repl writes `~/.clang-repl-history`, and on Ubuntu apport
   files a crash report of about 95 MB in `/var/crash` with a popup.
+- Set `LLVM_DISABLE_SYMBOLIZATION=1`. Otherwise a crash starts
+  `llvm-symbolizer`, which asks the servers of `DEBUGINFOD_URLS` and can leave
+  a crash report of its own.
 - Give every read a deadline. A line ending in an unclosed `{` makes
   clang-repl loop forever.
 - Other sessions on this machine use clang-repl too. Never delete

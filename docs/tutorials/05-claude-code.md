@@ -164,7 +164,8 @@ layered over the profile with a TOML, since the profile belongs to cpp-repl.
 In a clone of this repository, `/cpp-repl:contribute-profile NAME` turns a
 profile that add-library made and checked into a built-in `cpp-repl -p NAME`.
 It writes the discovery module, the header, a golden session, a test, the
-example and the README row, ready for a pull request. The `glm` profile was
+example and the rows of the README and of the documents, ready for a pull
+request. The `glm` profile was
 made this way. It runs only when asked by name.
 
 ## How the skills are checked

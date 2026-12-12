@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The README's "Why a front end" table, from the JSON that
+"""The table of docs/why-a-front-end.md, from the JSON that
 tests/compat/harness.py writes for each clang-repl.
 
-    scripts/compat_table.py tests/compat/results/*.json                   # print it
-    scripts/compat_table.py --write README.md tests/compat/results/*.json # write it between the README's markers
+    scripts/compat_table.py tests/compat/results/*.json                                 # print it
+    scripts/compat_table.py --write docs/why-a-front-end.md tests/compat/results/*.json # write it between the page's markers
 
-The README holds the table between `<!-- compat-table -->` and
+The page holds the table between `<!-- compat-table -->` and
 `<!-- /compat-table -->`; tests/test_compat_scripts.py fails when what is
 there differs from what the results render to.
 """
@@ -26,7 +26,7 @@ def render(paths):
     result in version order."""
     results = sorted((json.loads(Path(p).read_text()) for p in paths), key=version_key)
     if not results:
-        sys.exit('usage: compat_table.py [--write README.md] RESULTS.json...')
+        sys.exit('usage: compat_table.py [--write docs/why-a-front-end.md] RESULTS.json...')
     names = list(results[-1]['probes'])
     header = ['Raw clang-repl'] + [r['version'] for r in results] + ['cpp-repl']
     rows = [header, ['---'] * len(header)]
@@ -42,13 +42,13 @@ def render(paths):
 
 
 def section(text):
-    """What a README holds between the markers."""
+    """What a page holds between the markers."""
     start = text.index(START) + len(START) + 1
     return text[start:text.index(END, start)]
 
 
 def write(readme, table):
-    """Put the table between the README's markers."""
+    """Put the table between the page's markers."""
     text = Path(readme).read_text()
     start = text.index(START) + len(START) + 1
     end = text.index(END, start)

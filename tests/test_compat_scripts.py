@@ -1,6 +1,6 @@
-"""scripts/compat_table.py and scripts/compat_diff.py: the README's "Why a
-front end" table is what the checked-in probe results render to, and a diff
-of two runs reports a moved verdict or major and nothing else."""
+"""scripts/compat_table.py and scripts/compat_diff.py: the table of
+docs/why-a-front-end.md is what the checked-in probe results render to, and a
+diff of two runs reports a moved verdict or major and nothing else."""
 
 import copy
 import json
@@ -16,10 +16,10 @@ import compat_table  # noqa: E402
 RESULTS = sorted((ROOT / 'tests' / 'compat' / 'results').glob('*.json'))
 
 
-def test_readme_table_is_current():
-    text = (ROOT / 'README.md').read_text()
+def test_front_end_table_is_current():
+    text = (ROOT / 'docs' / 'why-a-front-end.md').read_text()
     assert compat_table.section(text) == compat_table.render(RESULTS), \
-        "README.md's compat table differs from tests/compat/results: make compat-table"
+        "docs/why-a-front-end.md's compat table differs from tests/compat/results: make compat-table"
 
 
 def test_diff_reports_verdicts_and_the_major():

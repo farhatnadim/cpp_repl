@@ -115,11 +115,11 @@ test-snapshot:  ## every test, inside cpp-repl:llvm-snapshot (LLVM main)
 parity:  ## openusd-tutorial's lessons through cpp-repl -p usd and compiled, diffed
 	$(PYTHON) scripts/parity.py --tutorial $(TUTORIAL)
 
-tutorials:  ## docs/tutorials' transcripts against runs of the host's clang-repl
-	$(PYTHON) scripts/check_tutorial.py --clang-repl $(CLANG_REPL) docs/tutorials/*.md
+tutorials:  ## the transcripts of docs/tutorials and of the README against runs of the host's clang-repl
+	$(PYTHON) scripts/check_tutorial.py --clang-repl $(CLANG_REPL) README.md docs/tutorials/*.md
 
-tutorials-update:  ## rewrite the tutorials' transcripts that differ from a run (read the diff)
-	$(PYTHON) scripts/check_tutorial.py --clang-repl $(CLANG_REPL) --update docs/tutorials/*.md
+tutorials-update:  ## rewrite the transcripts of the tutorials and of the README that differ from a run (read the diff)
+	$(PYTHON) scripts/check_tutorial.py --clang-repl $(CLANG_REPL) --update README.md docs/tutorials/*.md
 
 compat:  ## probe the host's clang-repl
 	$(PYTHON) tests/compat/harness.py --clang-repl $(CLANG_REPL) \
@@ -139,8 +139,8 @@ compat-diff:  ## a probe run against the checked-in results: make compat-diff [F
 
 track: docker-snapshot test-snapshot compat-snapshot compat-diff  ## what track.yml runs weekly: the snapshot image, the suite and the probes in it, the probes diffed
 
-compat-table:  ## the README's "Why a front end" table, written between its markers from the probes
-	$(PYTHON) scripts/compat_table.py --write README.md tests/compat/results/*.json
+compat-table:  ## the table of docs/why-a-front-end.md, written between its markers from the probes
+	$(PYTHON) scripts/compat_table.py --write docs/why-a-front-end.md tests/compat/results/*.json
 
 llvm:  ## print the release major, config.LLVM_RELEASE
 	@echo $(LLVM)

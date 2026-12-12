@@ -1,6 +1,6 @@
-"""The tutorials in docs/tutorials/: every marker and transcript parses, and,
-against a real clang-repl, every checked transcript is what a run prints
-(scripts/check_tutorial.py)."""
+"""The tutorials in docs/tutorials/ and the README: every marker and transcript
+parses, and, against a real clang-repl, every checked transcript is what a run
+prints (scripts/check_tutorial.py)."""
 
 import sys
 from pathlib import Path
@@ -14,10 +14,15 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 import check_tutorial  # noqa: E402
 
-TUTORIALS = sorted((ROOT / 'docs' / 'tutorials').glob('*.md'))
+TUTORIALS = sorted((ROOT / 'docs' / 'tutorials').glob('*.md')) + [ROOT / 'README.md']
 
 
-@pytest.mark.parametrize('path', TUTORIALS, ids=lambda p: p.stem)
+def page_id(path):
+    """The page's path from the root, so that the two README.md pages have two names."""
+    return str(path.relative_to(ROOT))
+
+
+@pytest.mark.parametrize('path', TUTORIALS, ids=page_id)
 def test_tutorial_parses(path):
     tutorial = check_tutorial.read_tutorial(path)
     assert not tutorial.errors, '\n'.join(tutorial.errors)
@@ -50,7 +55,7 @@ def test_heredocs_and_typed_diagnostics():
 
 @pytest.mark.backend
 @needs_clang_repl
-@pytest.mark.parametrize('path', TUTORIALS, ids=lambda p: p.stem)
+@pytest.mark.parametrize('path', TUTORIALS, ids=page_id)
 def test_tutorial_transcripts(path):
     result = check_tutorial.check(path, clang_repl=CLANG_REPL)
     if result.status == 'skipped':

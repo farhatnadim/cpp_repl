@@ -39,3 +39,4 @@ from `openusd-tutorial/repl/usd-repl`.
 - [x] CI tracks clang-repl: `track.yml` builds the snapshot and release images weekly, runs the suite and the probes, diffs the verdicts against the checked-in results and files an issue on a change; `LLVM_RELEASE` in `config.py` is the one source; the README's compat table is generated and checked (2026-10-18)
 - [x] `cpp-repl --mcp`: the session served to an MCP client on stdin and stdout, declared by the plugin; the tools `run_cpp`, `run_cpp_file`, `save_cpp` and `reset_session` (2026-10-19)
 - [ ] `bench/agents`: Claude Code with and without cpp-repl on Terminal-Bench 4.0's C++ tasks, through Harbor
+- [x] v0.3.0: a GitHub release whose wheel has what the README describes (`cpp-repl --mcp`); the README is a front page, with its reference in `docs/`; a wrong path in `%save`, `%save-cpp`, `%load` or `%lib` keeps the session; cpp-repl starts with libstdc++ 12 (2026-12-12)

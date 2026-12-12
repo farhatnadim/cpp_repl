@@ -14,6 +14,7 @@ import shlex
 import signal
 import subprocess
 import sys
+import sysconfig
 import time
 from pathlib import Path
 
@@ -214,10 +215,12 @@ def test_a_changed_header_rebuilds_the_precompiled_header(tmp_path):
     assert '[the precompiled header did not load: rebuilt]' in out and out.endswith('42\n')
 
 
-LIBSTDCXX_12 = [Path('/usr/include/c++/12'), *sorted(Path('/usr/include').glob('*-linux-gnu/c++/12'))]
+MULTIARCH = sysconfig.get_config_var('MULTIARCH') or ''   # x86_64-linux-gnu on an x86-64 Debian or Ubuntu
+LIBSTDCXX_12 = [Path('/usr/include/c++/12'), Path('/usr/include') / MULTIARCH / 'c++/12']
 
 
-@pytest.mark.skipif(not LIBSTDCXX_12[0].is_dir() or len(LIBSTDCXX_12) < 2, reason='no headers of libstdc++ 12')
+@pytest.mark.skipif(not MULTIARCH or not all(d.is_dir() for d in LIBSTDCXX_12),
+                    reason='no headers of libstdc++ 12 for the architecture of this host')
 def test_a_session_starts_with_libstdcxx_12(tmp_path):
     """The headers of libstdc++ 12 have no <format>: the session starts with
     them, and a vector prints."""

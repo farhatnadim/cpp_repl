@@ -234,16 +234,19 @@ its own.
   6. `%lib` changes in the helper only. clang-repl reports a library that it
      cannot load, as today.
   7. `inputs_from_file` reads its file through a new helper of
-     `sources.py`, `read_regular`, which reads a regular file only. The
-     helper opens the file with `O_NONBLOCK`, so that the open of a FIFO
-     does not wait for a writer. Then `fstat` gives the type of the open
-     file, before the read. A directory raises `IsADirectoryError`, whose
-     `strerror` is `Is a directory`. A FIFO, a device and a socket raise
-     `OSError` with the text `not a regular file`, and the helper reads
-     nothing from them. The open of a socket fails with `ENXIO`, and the
-     helper gives the same `OSError` for it. The command line tests its
-     files with `is_file()` before it reads them (`src/cpp_repl/cli.py`), so
-     its files read as before.
+     `sources.py`, `read_regular`, which reads a regular file only and
+     opens no other type of file. First the helper gets the type of the
+     file with `stat`, which follows symbolic links. A directory raises
+     `IsADirectoryError`, whose `strerror` is `Is a directory`. A FIFO, a
+     device and a socket raise `OSError` with the text `not a regular file`,
+     and the helper does not open them: a writer that waits on a FIFO
+     continues to wait. Then the helper opens the file with `O_NONBLOCK`, so
+     that a FIFO put in the place of the file after the `stat` does not make
+     the open wait, and `fstat` checks the type of the open file again. The
+     open of a socket fails with `ENXIO`, and the helper gives the same
+     `OSError` for it. The read itself blocks, as `Path.read_text` reads.
+     The command line tests its files with `is_file()` before it reads them
+     (`src/cpp_repl/cli.py`), so its files read as before.
   8. The texts that define the exit status 1 and the `--json` status
      `error` name the file commands too: the epilog of `--help`
      (`src/cpp_repl/cli.py`), the description of the MCP tool `run_cpp`
@@ -251,8 +254,9 @@ its own.
      (`src/cpp_repl/session.py`), `docs/usage.md`, the skill `run-cpp`
      (`skills/run-cpp/SKILL.md`) and tutorial 04
      (`docs/tutorials/04-scripts-and-agents.md`). Each one says that 1, or
-     `error`, is an input that did not compile or link, or a `%save`,
-     `%save-cpp` or `%load` that could not write or read its file.
+     `error`, is an input that did not compile or link, a `%save`,
+     `%save-cpp` or `%load` that could not write or read its file, or a
+     `%lib` whose library clang-repl could not load.
 - *Scope.* B1 keeps the servers for the errors of these commands. Issue 15
   ([#69](https://github.com/farhatnadim/cpp_repl/issues/69)) has the other
   exceptions of the servers, with a NUL byte in the path of `run_cpp_file`.
@@ -270,19 +274,28 @@ its own.
   not UTF-8. Each prints one line, the journal is the same, and the next
   input runs. `%load` of a FIFO, of a device (`/dev/null`) and of a socket
   prints `not a regular file` at once: an alarm fails the test when the
-  command waits 10 s. One test, beside the tests of `--batch` and `--json`:
-  a `.repl` file with a failed `%save` ends `--batch` with status 1 and gives
-  a `--json` record with the status `error`. `tests/test_mcp.py`, with its
-  `Client`: `save_cpp` into a missing directory, and `save_cpp` and
-  `run_cpp_file` with `~nosuchuser`, answer with `isError`, and the next call
-  gets its answer. `run_cpp` with `%load /dev/stdin` answers with `isError`
-  and `not a regular file`, and the next call gets its answer.
+  command waits 10 s. The FIFO has a writer that waits: it still waits
+  after the `%load`, and a later reader gets its line. One test, beside the
+  tests of `--batch` and `--json`: a `.repl` file with a failed `%save` ends
+  `--batch` with status 1 and gives a `--json` record with the status
+  `error`. `tests/test_mcp.py`, with its `Client`: `save_cpp` into a missing
+  directory, and `save_cpp` and `run_cpp_file` with `~nosuchuser`, answer
+  with `isError`, and the next call gets its answer. `run_cpp` with `%load
+  /dev/stdin` answers with `isError` and `not a regular file`, and the next
+  call gets its answer.
 - *Amendment.* On 2026-12-12, after the review of the fix, the owner changed
   item 3 and added items 7 and 8. The review found that `%load` of a FIFO
   waited without end, that `%load /dev/stdin` made the MCP server read its
   own requests as C++, and that the texts of status 1 named a failed compile
   or link only. The same review found that a NUL byte in `~user` made the
-  helper of item 1 raise `ValueError`: the tests hold that case now.
+  helper of item 1 raise `ValueError`: the tests hold that case now. The
+  review of the amended fix found that the first form of item 7 opened a
+  FIFO before it checked the type, so a writer that waited lost its data,
+  where main only did a `stat`. It also found that a `%lib` whose library
+  does not load gives the status 1 and `error` too. Items 7 and 8 have the
+  corrections, inside the owner's decision: `%load` reads a regular file
+  only, and the texts name each file command that could not read or write
+  its file.
 
 **B2. cpp-repl starts with libstdc++ 12.**
 

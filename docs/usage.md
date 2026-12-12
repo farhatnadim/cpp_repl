@@ -102,10 +102,11 @@ cpp-repl --mcp                                 # an MCP server on stdin and stdo
 - **The exit status is the program's:** `main()`'s return, `exit(N)`'s N, or
   128 + the signal that killed it (139 for a segfault, 134 for `abort()` and
   an uncaught exception); else 130 after Ctrl-C, 124 after a `--timeout`, 1
-  when an input failed to compile or link or a `%save`, `%save-cpp` or
-  `%load` could not write or read its file, 0 otherwise; 2 when cpp-repl
-  could not start. A malformed `cpp-repl.toml` or `compile_commands.json` can
-  give a traceback and 1 ([#74](https://github.com/farhatnadim/cpp_repl/issues/74)).
+  when an input failed to compile or link, a `%save`, `%save-cpp` or `%load`
+  could not write or read its file, or a `%lib` could not load its library,
+  0 otherwise; 2 when cpp-repl could not start. A malformed `cpp-repl.toml`
+  or `compile_commands.json` can give a traceback and 1
+  ([#74](https://github.com/farhatnadim/cpp_repl/issues/74)).
   `--stop-on-error` stops at the first failure.
 - **A crash ends a piped or `--batch` run** with 128 + the signal, as it
   ends a compiled program. The prompt replays the journal and goes on. In a

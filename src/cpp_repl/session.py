@@ -187,15 +187,16 @@ class JsonOutput(Output):
     (cpp-repl --json): {"input": N, "file": PATH, "line": N, "status": S,
     "seconds": T, "run_seconds": T, "output": TEXT, "notes": [TEXT, ...],
     "returned": N}, where status is the first of ok, error (it did not
-    compile, or a %save, %save-cpp or %load could not write or read its
-    file), link, exception (one left the input uncaught), crash, exit (the
-    program called exit()), stuck, timeout or interrupted, run_seconds is how
-    long a statement's code ran, compiling it apart (a declaration at file
-    scope has none), and returned is main's return value when the input
-    returned. Anything written between inputs is {"output": TEXT}
-    or {"note": TEXT}, and the last line is {"exit": STATUS, "inputs": N,
-    "failures": N, "skipped": N}, skipped being the inputs left unrun once
-    the program ended or --stop-on-error stopped the run."""
+    compile, a %save, %save-cpp or %load could not write or read its file,
+    or a %lib could not load its library), link, exception (one left the
+    input uncaught), crash, exit (the program called exit()), stuck, timeout
+    or interrupted, run_seconds is how long a statement's code ran,
+    compiling it apart (a declaration at file scope has none), and returned
+    is main's return value when the input returned. Anything written
+    between inputs is {"output": TEXT} or {"note": TEXT}, and the last line
+    is {"exit": STATUS, "inputs": N, "failures": N, "skipped": N}, skipped
+    being the inputs left unrun once the program ended or --stop-on-error
+    stopped the run."""
 
     def __init__(self, stream=None):
         super().__init__(stream)

@@ -521,29 +521,48 @@ def test_a_load_that_cannot_read_keeps_the_session(tmp_path, monkeypatch, made, 
 @pytest.mark.parametrize('target', ['FIFO', 'device', 'socket'])
 def test_a_load_of_a_file_that_is_not_regular_reads_nothing(tmp_path, monkeypatch, made, target):
     """%load reads a regular file only: a FIFO, a device or a socket gives
-    one line at once, with no wait for a writer, and counts as a failed
-    input. The next input runs."""
+    one line at once and counts as a failed input. The %load opens no FIFO:
+    its writer still waits, and a later reader gets its line. The next input
+    runs."""
     monkeypatch.chdir(tmp_path)
     s, stream = make(tmp_path, monkeypatch)
     made.append(s)
-    if target == 'FIFO':
-        os.mkfifo('fifo')
-    elif target == 'socket':
+    if target == 'socket':
         with socket.socket(socket.AF_UNIX) as listener:
             listener.bind('sock')   # a relative path, as a socket's path holds 107 bytes; the file stays
     arg = {'FIFO': 'fifo', 'device': '/dev/null', 'socket': 'sock'}[target]
+    writer = None
 
     def waited(signum, frame):
-        pytest.fail(f'%load {arg} waited 10 s')
+        pytest.fail(f'%load {arg}, or its FIFO, waited 10 s')
 
     previous = signal.signal(signal.SIGALRM, waited)
     try:
         signal.setitimer(signal.ITIMER_REAL, 10)
+        if target == 'FIFO':
+            os.mkfifo('fifo')
+            # A writer that waits in its open of the FIFO before the %load starts.
+            writer = subprocess.Popen([sys.executable, '-c', 'print("open", flush=True); '
+                                       'open("fifo", "w").write("int from_writer = 1;\\n")'],
+                                      stdout=subprocess.PIPE, text=True)
+            assert writer.stdout.readline() == 'open\n'
+            time.sleep(0.2)
         assert s.run_input(f'%load {arg}')
+        assert stream.getvalue().endswith(f'%load: cannot read {arg}: not a regular file\n')
+        if writer:
+            time.sleep(0.3)
+            assert writer.poll() is None   # the writer still waits for a reader
+            with open('fifo') as f:
+                assert f.read() == 'int from_writer = 1;\n'
+            assert writer.wait() == 0
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous)
-    assert stream.getvalue().endswith(f'%load: cannot read {arg}: not a regular file\n')
+        if writer:
+            if writer.poll() is None:
+                writer.kill()
+            writer.wait()
+            writer.stdout.close()
     assert s.journal == [] and s.failures == 1
     assert s.run_input('say("after");')
     assert stream.getvalue().endswith('after\n')

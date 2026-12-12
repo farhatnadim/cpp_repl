@@ -42,9 +42,9 @@ Exit status after running files: what the program ended with, when it did:
 main()'s return value, exit(N)'s N, or 128 + the signal that killed it (139
 for SIGSEGV, 134 for abort() and an uncaught exception); else 130 when Ctrl-C
 stopped an input; else 124 when one ran past --timeout; else 1 when an input
-failed to compile or link, or a %save, %save-cpp or %load could not write or
-read its file; else 0. 2 when cpp-repl cannot start, 1 after SIGTERM, 141
-when the reader of its output went away.
+failed to compile or link, a %save, %save-cpp or %load could not write or read
+its file, or a %lib could not load its library; else 0. 2 when cpp-repl
+cannot start, 1 after SIGTERM, 141 when the reader of its output went away.
 """
 
 _WITH_VALUE = ('-I', '-isystem', '-iquote', '-idirafter', '-D', '-U', '-include', '-isysroot', '--sysroot')

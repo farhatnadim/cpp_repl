@@ -362,22 +362,26 @@ def is_cpp(path):
 
 
 def read_regular(path):
-    """The text of a regular file. The open does not wait, so a FIFO gives
-    an error at once. A directory raises IsADirectoryError; a FIFO, a device
-    and a socket raise OSError('not a regular file'), and nothing is read
-    from them."""
+    """The text of a regular file; no other type of file is opened. A
+    directory raises IsADirectoryError; a FIFO, a device and a socket raise
+    OSError('not a regular file'), so a writer that waits on a FIFO goes on
+    waiting. The open does not wait either, for a FIFO put in the place of
+    the file after the stat; the read blocks, as Path.read_text reads."""
+    mode = os.stat(path).st_mode
+    if stat.S_ISDIR(mode):
+        raise IsADirectoryError(errno.EISDIR, os.strerror(errno.EISDIR), str(path))
+    if not stat.S_ISREG(mode):
+        raise OSError('not a regular file')
     try:
         fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
     except OSError as e:
-        if e.errno == errno.ENXIO:   # a socket, or a device that has no driver
+        if e.errno == errno.ENXIO:   # a socket, or a device that has no driver, put in its place
             raise OSError('not a regular file') from None
         raise
     try:
-        mode = os.fstat(fd).st_mode
-        if stat.S_ISDIR(mode):
-            raise IsADirectoryError(errno.EISDIR, os.strerror(errno.EISDIR), str(path))
-        if not stat.S_ISREG(mode):
+        if not stat.S_ISREG(os.fstat(fd).st_mode):   # another file put in its place after the stat
             raise OSError('not a regular file')
+        os.set_blocking(fd, True)
     except BaseException:
         os.close(fd)
         raise

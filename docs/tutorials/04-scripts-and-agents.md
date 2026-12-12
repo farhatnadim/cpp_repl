@@ -97,7 +97,7 @@ The exit status is the program's, as a shell reports a compiled one's:
 | N | `main()` returned N, or the code called `exit(N)` |
 | 128 + signal | a crash: 139 for SIGSEGV, 134 for `abort()` and for an exception nothing caught |
 | 124 | an input ran past `--timeout`, which stops it and goes on without it |
-| 1 | an input failed to compile or to link, or a `%save`, `%save-cpp` or `%load` could not write or read its file |
+| 1 | an input failed to compile or to link, a `%save`, `%save-cpp` or `%load` could not write or read its file, or a `%lib` could not load its library |
 | 0 | everything ran |
 | 2 | cpp-repl could not start: no clang-repl 23 or newer, a flag it does not pass on, a missing file |
 

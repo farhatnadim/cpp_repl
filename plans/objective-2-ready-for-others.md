@@ -265,8 +265,11 @@ its own.
   [#87](https://github.com/farhatnadim/cpp_repl/issues/87) has a failed
   `%save` that leaves an existing file empty, and
   [#88](https://github.com/farhatnadim/cpp_repl/issues/88) has a `%save` to a
-  FIFO and `run_cpp_file` with a FIFO or a device. No test and no document
-  holds the present answers.
+  FIFO and `run_cpp_file` with a FIFO or a device.
+  [#90](https://github.com/farhatnadim/cpp_repl/issues/90) has a `.cpp` file
+  whose quoted include is in a folder that cannot be searched, and
+  [#91](https://github.com/farhatnadim/cpp_repl/issues/91) a `%lib` path that
+  starts with `./`. No test and no document holds the present answers.
 - *Tests.* `tests/test_session.py`, with its `make()` over the fake
   clang-repl: `%save` and `%save-cpp` into a missing directory, with a
   directory as the target, with `~nosuchuser` and with a NUL byte in

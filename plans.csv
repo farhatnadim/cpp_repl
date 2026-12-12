@@ -1,2 +1,3 @@
 name,location,summary,date,implemented,commit
-objective-1-prompt-audit-fixes,plans/objective-1-prompt-audit-fixes.md,AGENTS.md's own part agrees with the shared rules; Objectives/ plans/ and plans.csv exist (issue #41).,2026-12-11,no,
+objective-1-prompt-audit-fixes,plans/objective-1-prompt-audit-fixes.md,AGENTS.md's own part agrees with the shared rules; Objectives/ plans/ and plans.csv exist (issue #41).,2026-12-11,yes,2a584fd1c968256d5282be17589ffc26db5b48fa
+objective-2-ready-for-others,plans/objective-2-ready-for-others.md,The README is a front page and its reference is in docs/; the findings of the review are corrected or filed as issues; release 0.3.0 follows (issue #45).,2026-12-12,no,

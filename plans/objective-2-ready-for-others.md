@@ -314,12 +314,19 @@ its own.
 - *Tests.* `tests/test_package.py`, a text test: the prelude names `<format>`
   inside a guard only. `tests/test_integration.py`, a backend test: a session
   starts with `-nostdinc++ -isystem /usr/include/c++/12 -isystem
-  /usr/include/x86_64-linux-gnu/c++/12` and prints a vector; it skips where
-  `/usr/include/c++/12` is absent.
+  /usr/include/MULTIARCH/c++/12` and prints a vector. MULTIARCH is the
+  directory of the host's architecture, as Python's `sysconfig` gives it
+  (`x86_64-linux-gnu` on an x86-64 Debian or Ubuntu). The test skips where
+  Python gives no MULTIARCH, or where one of the two directories is absent.
 - *Evidence.* The image of CI has libstdc++ 13 only, so the backend test skips
   there, and `make test-docker` then shows 8 skips. The pull request records
   two runs: the owner's machine, and a `debian:12` container where apt.llvm.org has the
   suite.
+- *Amendment.* On 2026-12-12, after the review of the fix, the owner changed
+  the backend test: it takes the directory of the host's architecture. The
+  first form of the test took the first `*-linux-gnu` directory in the order
+  of the names. On a host with the headers of more than one architecture,
+  that is `aarch64` or `i386` before `x86_64`.
 
 Each fix has its issue, its branch and its pull request. Its specification is
 in `plans/objective-2-ready-for-others.md`, which PR 1 puts on main first.

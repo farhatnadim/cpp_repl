@@ -41,5 +41,7 @@ def test_the_standard_prelude_guards_format():
     """libstdc++ 12 has no <format>, and cpp-repl did not start there: the
     standard prelude includes <format> under __has_include only."""
     prelude = (PACKAGE / 'prelude' / 'cpp_repl_std.h').read_text()
-    assert re.findall(r'^#include <format>$', prelude, re.M) == ['#include <format>']
+    # Each include of <format>, in any spacing or with quotes: the guarded one only.
+    includes = re.findall(r'^[ \t]*#[ \t]*include[ \t]*[<"][ \t]*format[ \t]*[>"].*$', prelude, re.M)
+    assert includes == ['#include <format>']
     assert '#if __has_include(<format>)\n#include <format>\n#endif\n' in prelude

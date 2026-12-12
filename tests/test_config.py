@@ -598,3 +598,31 @@ def test_torch_profile_root_install(tmp_path, monkeypatch):
     assert cfg.profiles[0].flags == ['-isystem', str(root / 'include'),
                                      '-isystem', str(root / 'include' / 'torch' / 'csrc' / 'api' / 'include')]
     assert cfg.profiles[0].banner == 'libtorch 2.9.0+cpu, CPU only'
+
+
+def test_docker_gives_a_library_root_through_a_symlink_at_its_real_path(tmp_path, monkeypatch):
+    """#43: the mount is at the resolved path, so the variable must name it too."""
+    from types import SimpleNamespace
+
+    from cpp_repl.docker import docker_command
+    disk = tmp_path / 'disk'
+    usd = disk / 'OpenUSD'
+    (usd / 'include' / 'pxr').mkdir(parents=True)
+    (usd / 'include' / 'pxr' / 'pxr.h').write_text('')
+    (usd / 'lib').mkdir()
+    for name in ('usd', 'usd_ms', 'usd_arch', 'usd_tf', 'usd_vt', 'usd_sdf', 'usd_gf'):
+        (usd / 'lib' / f'lib{name}.so').write_bytes(b'')
+    link = tmp_path / 'link'
+    link.symlink_to(disk)
+    monkeypatch.delenv('CPP_REPL_IMAGE', raising=False)
+    monkeypatch.setenv('USD_ROOT', str(link / 'OpenUSD'))
+    monkeypatch.delenv('PXR_ROOT', raising=False)
+    monkeypatch.delenv('LIBRARY_PATH', raising=False)
+    work = tmp_path / 'work'
+    work.mkdir()
+    options = Options(cwd=work, no_config=True, profiles=['usd'])
+    image, cmd = docker_command(['--docker', '--no-config', '-p', 'usd'], SimpleNamespace(image=None, mount=[]), options)
+    volumes = [cmd[i + 1] for i, a in enumerate(cmd) if a == '-v']
+    assert f'{usd}:{usd}:ro' in volumes
+    forwarded = [cmd[i + 1] for i, a in enumerate(cmd) if a == '-e']
+    assert f'USD_ROOT={usd}' in forwarded, forwarded

@@ -72,7 +72,7 @@ wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/keyring
 echo "deb [signed-by=/etc/apt/keyrings/apt.llvm.org.asc] https://apt.llvm.org/$VERSION_CODENAME/ llvm-toolchain-$VERSION_CODENAME-23 main" | sudo tee /etc/apt/sources.list.d/apt.llvm.org.list
 sudo apt update && sudo apt install clang-23 clang-tools-23 pipx
 
-WHEEL=https://github.com/farhatnadim/cpp_repl/releases/download/v0.2.0/cpp_repl-0.2.0-py3-none-any.whl
+WHEEL=https://github.com/farhatnadim/cpp_repl/releases/download/v0.3.0/cpp_repl-0.3.0-py3-none-any.whl
 pipx install $WHEEL    # or: uv tool install $WHEEL
 pipx ensurepath        # once: a new shell then finds cpp-repl in ~/.local/bin
 ~/.local/bin/cpp-repl  # the prompt; the first start takes a few seconds

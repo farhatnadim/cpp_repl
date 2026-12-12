@@ -5,10 +5,15 @@ cpp-repl code: `cpp-repl --docker` mounts the installed package, or the
 checkout it runs from, at its own path, read-only unless it is the working
 directory, so an image only changes when the toolchain does.
 
+The first `cpp-repl --docker` at a terminal offers to build `cpp-repl:llvm23`
+from this Dockerfile: about a minute and about 250 MB to download on a fast
+connection, and about 0.8 GB on disk. Without a terminal, it prints the build
+command. No registry has the images.
+
 | Target | Tag | What it adds |
 | --- | --- | --- |
 | `base` | — | ubuntu:24.04, Python 3.12, prompt_toolkit, Pygments, pytest, libstdc++ 13, Eigen 3.4.0, glm 0.9.9.8, spdlog 1.12, CMake 3.28 with make, libpython3.12 |
-| `apt` | `cpp-repl:llvm23`, `cpp-repl:llvm23.1.4` | `clang-23` and `clang-tools-23` (clang-repl) from apt.llvm.org, with `libc++-23-dev` and `libc++abi-23-dev` for `-stdlib=libc++` |
+| `apt` | `cpp-repl:llvm23`, and `cpp-repl:llvm23.X.Y` with the point release of the build day | `clang-23` and `clang-tools-23` (clang-repl) from apt.llvm.org, with `libc++-23-dev` and `libc++abi-23-dev` for `-stdlib=libc++` |
 | `bench` | `cpp-repl:bench-llvm23` | `apt` plus libomp, g++-13, a venv at `/opt/bench-venv` with NumPy (OpenBLAS wheel), threadpoolctl and matplotlib, and Eigen 5.0.1 at `$EIGEN5_ROOT` (`/opt/eigen-5.0.1`) |
 | `snapshot` | `cpp-repl:llvm-snapshot` | clang and clang-repl from apt.llvm.org's development snapshot (LLVM main; 24 in October 2026), with its libc++ |
 | `src` | `cpp-repl:llvm-src-<ref>` | clang and clang-repl built from llvm-project at `LLVM_REF` (default `llvmorg-23.1.3`); no libc++ |
@@ -58,9 +63,10 @@ On a Ryzen 9 5950X with a fast connection:
 
 ## Notes
 
-- The base is the host's Ubuntu release (24.04). Libraries built on the host,
-  such as an OpenUSD install linking `libpython3.12` and libstdc++, load in the
-  container when mounted at their own path.
+- The base is Ubuntu 24.04. A library built on the host, such as an OpenUSD
+  install linking `libpython3.12` and libstdc++, loads in the container,
+  mounted at its own path, when it needs no newer glibc, libstdc++ or Python
+  than the image has.
 - clang picks GCC 13's installation (`Selected GCC installation:
   /usr/lib/gcc/x86_64-linux-gnu/13`) in `apt` and `snapshot`, since `clang-N`
   depends on `libstdc++-13-dev`.

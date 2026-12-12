@@ -259,8 +259,8 @@ _INCLUDE_NAME = re.compile(r'\s*#\s*include\s*["<]([^">]*)[">]')
 # Headers of C++23 and C++26 that a standard library may lack yet: the
 # standard each came with, and which libraries have it.
 _NEWER_HEADERS = {'print': ('C++23', 'libstdc++ 14 and libc++ 17'), 'generator': ('C++23', 'libstdc++ 14'),
-                  'mdspan': ('C++23', 'libstdc++ 14 and libc++ 18'), 'flat_map': ('C++23', 'libstdc++ 15 and libc++ 20'),
-                  'flat_set': ('C++23', 'libstdc++ 15 and libc++ 20'), 'spanstream': ('C++23', 'libstdc++ 12 and libc++ 20'),
+                  'mdspan': ('C++23', 'libstdc++ 16 and libc++ 18'), 'flat_map': ('C++23', 'libstdc++ 15 and libc++ 20'),
+                  'flat_set': ('C++23', 'libstdc++ 15 and libc++ 20'), 'spanstream': ('C++23', 'libstdc++ 12'),
                   'stdfloat': ('C++23', 'libstdc++ 13'), 'text_encoding': ('C++26', 'libstdc++ 15')}
 # `import std;`: no clang-repl has a standard library module to import.
 _NO_MODULE = re.compile(r"fatal error: module '([^']+)' not found")

@@ -176,7 +176,7 @@ def run_in_docker(argv, args, options):
         build = ['docker', 'build', '--target', 'apt', '--build-arg', f'LLVM_MAJOR={m.group(1)}',
                  '--build-arg', f'DOCKERFILE_SHA={current}', '-t', image, str(DOCKER_DIR)]
         if sys.stdin.isatty() and sys.stdout.isatty():
-            answer = input(f'cpp-repl: there is no image {image}. Build it now (a few minutes)? [y/N] ')
+            answer = input(f'cpp-repl: there is no image {image}. Build it now (about a minute)? [y/N] ')
             if answer.strip().lower() not in ('y', 'yes'):
                 return 2
             if subprocess.run(build).returncode != 0:

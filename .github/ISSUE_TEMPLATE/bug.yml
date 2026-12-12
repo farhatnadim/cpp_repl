@@ -14,8 +14,8 @@ body:
   - type: input
     id: versions
     attributes:
-      label: cpp-repl commit and clang-repl
-      description: "`git rev-parse --short HEAD`, and the first line of `clang-repl --version`"
-      placeholder: "05feb44, Ubuntu clang-repl version 23.1.4"
+      label: cpp-repl version, install and clang-repl
+      description: "`cpp-repl --version` (or `git rev-parse --short HEAD` in a clone), how you installed it (the wheel, the plugin or a clone), and the first line of `clang-repl --version`"
+      placeholder: "cpp-repl 0.2.0, the wheel with pipx, Ubuntu LLVM version 23.1.8"
     validations:
       required: true

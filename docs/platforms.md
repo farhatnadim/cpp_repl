@@ -5,14 +5,18 @@ dumps off with `prctl` and loads libraries through `LD_PRELOAD`, and
 `config.py` reads `ldconfig`'s cache and ELF headers. The other platforms
 reach it through a Linux container or a Linux VM.
 
-| Platform | Route | What to expect |
+| Platform | Route | Tested |
 | --- | --- | --- |
-| Ubuntu 24.04 | native: `clang-23` and `clang-tools-23` from apt.llvm.org, the release's wheel with pip | every step passes |
-| Ubuntu 22.04 | native; its Python is 3.10, so the wheel needs a newer one (`uv python install 3.12`, or deadsnakes), and apt.llvm.org's suite is `llvm-toolchain-jammy-23` | passes with that Python |
-| Windows 11 | WSL2 with Ubuntu: as Ubuntu above. Docker Desktop with the WSL2 backend: `cpp-repl --docker` from the WSL2 shell | passes |
-| Windows, native | no route: `fcntl`, `prctl`, `LD_PRELOAD` and Unix sockets have no counterpart there | `cpp-repl --version` fails on import |
-| macOS, Apple silicon or Intel | Docker Desktop: `cpp-repl --docker` builds `cpp-repl:llvm23` for the machine's architecture (apt.llvm.org has arm64 packages) | passes, to be confirmed |
-| macOS, native | Homebrew's `llvm` carries clang-repl, but the Linux-only pieces above stop the session | the smoke test shows where; a port is listed below |
+| Ubuntu 24.04 | native: `clang-23` and `clang-tools-23` from apt.llvm.org, the release's wheel with pipx or uv | yes: CI runs the suite on each pull request, and the README's install commands passed in a new container |
+| Ubuntu 22.04 | native; its Python is 3.10, so the wheel needs a newer one (`uv python install 3.12`, or deadsnakes), and apt.llvm.org's suite is `llvm-toolchain-jammy-23` | not tested yet |
+| Windows 11 | WSL2 with Ubuntu: as Ubuntu above. Docker Desktop with the WSL2 backend: `cpp-repl --docker` from the WSL2 shell | not tested yet |
+| Windows, native | no route: `fcntl`, `prctl`, `LD_PRELOAD` and Unix sockets have no counterpart there, so `cpp-repl --version` fails on import | no route |
+| macOS, Apple silicon or Intel | Docker Desktop: `cpp-repl --docker` builds `cpp-repl:llvm23` for the machine's architecture (apt.llvm.org has arm64 packages) | not tested yet |
+| macOS, native | Homebrew's `llvm` carries clang-repl, but the Linux-only pieces above stop the session | no route yet: the smoke test shows where, and a port is listed below |
+
+The wheel installs with pipx or `uv tool install`. Ubuntu 23.04 and newer
+and Debian 12 and newer refuse pip in the system Python: use pip in a
+virtual environment.
 
 ## The smoke test
 
@@ -21,15 +25,16 @@ wheel, or the wheel given as its argument, into a fresh virtual environment
 and runs what a C++ developer does first: the version, a session, a program
 with `--batch`, Eigen when its headers are there, the Docker command, and a
 session in the image when Docker and the image are there. Each step prints
-ok, FAIL or skipped, and the summary is what to paste into the release's
-issue, one comment per machine.
+ok, FAIL or skipped. The summary goes in a comment of issue
+[#53](https://github.com/farhatnadim/cpp_repl/issues/53), one comment for each
+machine. The smoke test needs `curl` and `python3-venv`.
 
 Ubuntu, and Windows in a WSL2 shell (noble; jammy on 22.04):
 
 ```sh
 curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/keyrings/apt.llvm.org.asc > /dev/null
 echo "deb [signed-by=/etc/apt/keyrings/apt.llvm.org.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main" | sudo tee /etc/apt/sources.list.d/apt.llvm.org.list
-sudo apt update && sudo apt install clang-23 clang-tools-23 libeigen3-dev
+sudo apt update && sudo apt install clang-23 clang-tools-23 libeigen3-dev python3-venv
 curl -fsSLO https://raw.githubusercontent.com/farhatnadim/cpp_repl/main/scripts/smoke.sh && bash smoke.sh
 ```
 
@@ -37,7 +42,7 @@ macOS, with Docker Desktop running:
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/farhatnadim/cpp_repl/main/scripts/smoke.sh && bash smoke.sh
-pip3 install WHEEL_URL && cpp-repl --docker     # builds the image when asked; then bash smoke.sh again for the docker step
+pipx install WHEEL_URL && cpp-repl --docker     # builds the image when asked; then bash smoke.sh again for the docker step
 ```
 
 Windows, native, for the record (PowerShell):

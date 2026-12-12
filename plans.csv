@@ -1,0 +1,2 @@
+name,location,summary,date,implemented,commit
+objective-1-prompt-audit-fixes,plans/objective-1-prompt-audit-fixes.md,AGENTS.md's own part agrees with the shared rules; Objectives/ plans/ and plans.csv exist (issue #41).,2026-12-11,no,

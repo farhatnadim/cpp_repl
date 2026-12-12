@@ -64,6 +64,22 @@ def mounts(cfg, extra, files):
     return kept
 
 
+def resolved_paths(name, value):
+    """A variable's value with each existing directory at its resolved path.
+
+    The mounts are at the resolved paths, so a library root that names its
+    directory through a symbolic link must reach the container resolved too,
+    or the profile looks for headers in a path the container does not have.
+    LIBRARY_PATH holds several directories, one per os.pathsep.
+    """
+    parts = value.split(os.pathsep) if name == 'LIBRARY_PATH' else [value]
+    out = []
+    for part in parts:
+        path = Path(part).expanduser()
+        out.append(str(path.resolve()) if part and path.is_dir() else part)
+    return os.pathsep.join(out)
+
+
 def _without(argv, with_value, alone):
     """argv without the options that only the host side reads."""
     out, i = [], 0
@@ -93,11 +109,15 @@ def docker_command(argv, args, options):
     cmd = ['docker', 'run', '--rm', '--init', '-i'] + (['-t'] if tty else [])
     cmd += ['--user', f'{os.getuid()}:{os.getgid()}', '--detach-keys', 'ctrl-^,ctrl-^',
             '-e', f'HOME={home}', '-e', f'XDG_STATE_HOME={state.parent}', '-e', 'PYTHONDONTWRITEBYTECODE=1']
-    # The terminal's, and what the profiles and -l read.
+    # The terminal's, and what the profiles and -l read. A library root that
+    # names its directory through a symbolic link goes to the container at the
+    # resolved path, where the mount is (#43); everything else is unchanged.
     for name in ('TERM', 'NO_COLOR', 'COLUMNS', 'LINES', 'USD_ROOT', 'PXR_ROOT', 'EIGEN_ROOT', 'EIGEN3_INCLUDE_DIR',
                  'GLM_ROOT', 'TORCH_ROOT', 'LIBTORCH', 'CUDA_HOME', 'LIBRARY_PATH'):
         if name in os.environ:
-            cmd += ['-e', name]
+            value = os.environ[name]
+            resolved = resolved_paths(name, value)
+            cmd += ['-e', name if resolved == value else f'{name}={resolved}']
     # Each directory is mounted once (Docker refuses a second mount at the
     # same path); the working directory may be the checkout itself.
     volumes = {cwd: 'rw'}

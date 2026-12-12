@@ -8,7 +8,7 @@ reach it through a Linux container or a Linux VM.
 | Platform | Route | Tested |
 | --- | --- | --- |
 | Ubuntu 24.04 | native: `clang-23` and `clang-tools-23` from apt.llvm.org, the release's wheel with pipx or uv | yes: CI runs the suite on each pull request, and the README's install commands passed in a new container |
-| Ubuntu 22.04 | native; its Python is 3.10, so the wheel needs a newer one (`uv python install 3.12`, or deadsnakes), and apt.llvm.org's suite is `llvm-toolchain-jammy-23` | not tested yet |
+| Ubuntu 22.04 | native; its Python is 3.10, so the wheel needs a newer one (`uv python install 3.12`, or deadsnakes), and apt.llvm.org's suite is `llvm-toolchain-jammy-23`. Its libstdc++ is 12 at most: cpp-repl starts with it, and `std::format` needs libstdc++ 13 | not tested yet |
 | Windows 11 | WSL2 with Ubuntu: as Ubuntu above. Docker Desktop with the WSL2 backend: `cpp-repl --docker` from the WSL2 shell | not tested yet |
 | Windows, native | no route: `fcntl`, `prctl`, `LD_PRELOAD` and Unix sockets have no counterpart there, so `cpp-repl --version` fails on import | no route |
 | macOS, Apple silicon or Intel | Docker Desktop: `cpp-repl --docker` builds `cpp-repl:llvm23` for the machine's architecture (apt.llvm.org has arm64 packages) | not tested yet |

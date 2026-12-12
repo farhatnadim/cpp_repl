@@ -4,8 +4,9 @@
 //
 // The headers that cost the most to parse and are rarely wanted at a prompt
 // stay out: <regex>, <execution>, <locale>, <valarray>, <syncstream>, and
-// <stacktrace>, whose library clang-repl cannot load. The C++23 headers come
-// in when the standard library has them.
+// <stacktrace>, whose library clang-repl cannot load. <format>, of C++20,
+// and the C++23 headers come in when the standard library has them:
+// libstdc++ 12 has no <format>.
 
 #pragma once
 
@@ -33,7 +34,6 @@
 #include <deque>
 #include <exception>
 #include <filesystem>
-#include <format>
 #include <forward_list>
 #include <fstream>
 #include <functional>
@@ -85,6 +85,9 @@
 #endif
 #if __has_include(<flat_set>)
 #include <flat_set>
+#endif
+#if __has_include(<format>)
+#include <format>
 #endif
 #if __has_include(<generator>)
 #include <generator>

@@ -10,11 +10,12 @@ and a crash, each ending the program as it does compiled. Every construct
 was typed into cpp-repl on clang-repl 23.1.4 and the 24 snapshot with the
 same result (`tests/sessions/features.session` holds the transcript).
 
-What a version lacks is the standard library's: `<print>` needs
-libstdc++ 14 or libc++, `<mdspan>` libstdc++ 16 or libc++
-(`cpp-repl --docker -stdlib=libc++`), `<flat_map>` libstdc++ 15 or libc++ 20,
-`<generator>` libstdc++ 14, and cpp-repl says so when an `#include` of them
-fails. `import std;` has no module file in any of them, and cpp-repl says so.
+What a version lacks is the standard library's: `<format>` needs
+libstdc++ 13 or libc++, `<print>` libstdc++ 14 or libc++, `<mdspan>`
+libstdc++ 16 or libc++ (`cpp-repl --docker -stdlib=libc++`), `<flat_map>`
+libstdc++ 15 or libc++ 20, `<generator>` libstdc++ 14, and cpp-repl says so
+when an `#include` of them fails. `import std;` has no module file in any of
+them, and cpp-repl says so.
 
 ## Limits
 

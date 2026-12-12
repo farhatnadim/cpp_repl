@@ -214,6 +214,19 @@ def test_a_changed_header_rebuilds_the_precompiled_header(tmp_path):
     assert '[the precompiled header did not load: rebuilt]' in out and out.endswith('42\n')
 
 
+LIBSTDCXX_12 = [Path('/usr/include/c++/12'), *sorted(Path('/usr/include').glob('*-linux-gnu/c++/12'))]
+
+
+@pytest.mark.skipif(not LIBSTDCXX_12[0].is_dir() or len(LIBSTDCXX_12) < 2, reason='no headers of libstdc++ 12')
+def test_a_session_starts_with_libstdcxx_12(tmp_path):
+    """The headers of libstdc++ 12 have no <format>: the session starts with
+    them, and a vector prints."""
+    flags = ['-nostdinc++', '-isystem', str(LIBSTDCXX_12[0]), '-isystem', str(LIBSTDCXX_12[1])]
+    done = run_cpp_repl(['--no-config', *flags], tmp_path, stdin='std::vector<int> v{3, 1, 2};\nv\n')
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.stdout.endswith('c++> v\n[3, 1, 2]\n'), done.stdout + done.stderr
+
+
 def test_no_pch_starts_from_the_headers(tmp_path):
     prog = tmp_path / 'prog.cpp'
     prog.write_text('#include <cstdio>\nint main() { std::puts("hi"); }\n')

@@ -172,8 +172,24 @@ def compile_command_flags(entry, notes=None):
     """The flags worth keeping from one compile_commands.json entry, its
     response files (@FILE) read. A macro file the build reads first
     (-imacros) is left out, with a note in notes."""
-    base = Path(entry.get('directory') or '.')
-    args = _response_files(entry.get('arguments') or shlex.split(entry['command']), base)
+    directory = entry.get('directory') or '.'
+    if not isinstance(directory, str):
+        raise ConfigError('compile_commands.json: directory must be a string')
+    base = Path(directory)
+    raw = entry.get('arguments')
+    if raw is not None:
+        if not isinstance(raw, list) or not all(isinstance(a, str) for a in raw):
+            raise ConfigError('compile_commands.json: arguments must be a list of strings')
+        argv = raw
+    else:
+        command = entry.get('command')
+        if not isinstance(command, str):
+            raise ConfigError('compile_commands.json: command must be a string')
+        try:
+            argv = shlex.split(command)
+        except ValueError as e:
+            raise ConfigError(f'compile_commands.json: cannot split {command!r}: {e}')
+    args = _response_files(argv, base)
     kept, i = [], 1
     while i < len(args):
         a = args[i]
@@ -214,8 +230,15 @@ def compile_commands_entry(path, files=()):
         entries = json.loads(Path(path).read_text())
     except (OSError, ValueError) as e:
         raise ConfigError(f'cannot read {path}: {e}')
+    if not isinstance(entries, list):
+        raise ConfigError(f'{path} is not a JSON array')
     if not entries:
         raise ConfigError(f'{path} has no entries')
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ConfigError(f'{path}: an entry is not an object')
+        if 'command' not in entry and 'arguments' not in entry:
+            raise ConfigError(f'{path}: an entry has neither command nor arguments')
     for f in (Path(f).resolve() for f in files):
         for entry in entries:
             source = Path(entry.get('file', ''))
@@ -306,7 +329,9 @@ def read_toml(path):
     path = Path(path).expanduser().resolve()
     try:
         data = tomllib.loads(path.read_text())
-    except (OSError, tomllib.TOMLDecodeError) as e:
+    except (OSError, ValueError) as e:
+        # ValueError covers TOMLDecodeError and the UnicodeDecodeError of a
+        # file that is not UTF-8; both are the file's fault, not a crash (#74).
         raise ConfigError(f'cannot read {path}: {e}')
     known = {'std', 'include', 'defines', 'flags', 'libs', 'prelude', 'profiles', 'compile_commands', 'pch'}
     unknown = set(data) - known
@@ -343,6 +368,8 @@ def read_toml(path):
                       prelude=[resolved(p) for p in strings('prelude')], mounts=[base], base=base,
                       pch=data.get('pch'))
     if 'compile_commands' in data:
+        if not isinstance(data['compile_commands'], str):
+            raise ConfigError(f'{path}: compile_commands must be a path')
         profile.compile_commands = resolved(data['compile_commands'])
     return profile
 

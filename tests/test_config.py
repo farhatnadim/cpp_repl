@@ -167,6 +167,47 @@ def test_read_toml(tmp_path):
         read_toml(tmp_path / 'bad.toml')
 
 
+def test_a_toml_that_is_not_utf8_is_a_config_error(tmp_path):
+    """#74: read_toml caught OSError and TOMLDecodeError only, so a byte
+    that is not UTF-8 escaped as UnicodeDecodeError and a traceback."""
+    p = tmp_path / 'cpp-repl.toml'
+    p.write_bytes(b'include = "\xe9"\n')
+    with pytest.raises(ConfigError, match='cannot read'):
+        read_toml(p)
+
+
+def test_compile_commands_in_a_toml_must_be_a_path(tmp_path):
+    """#74: a non-string value reached Path() and raised TypeError."""
+    p = tmp_path / 'cpp-repl.toml'
+    p.write_text('compile_commands = 5\n')
+    with pytest.raises(ConfigError, match='compile_commands must be a path'):
+        read_toml(p)
+
+
+def test_compile_commands_entry_rejects_a_bad_shape(tmp_path):
+    """#74: an object, a list of ints and an entry with no command or
+    arguments each ended in AttributeError or KeyError, not ConfigError."""
+    db = tmp_path / 'compile_commands.json'
+    for text, match in [('{}', 'not a JSON array'),
+                        ('[1, 2, 3]', 'not an object'),
+                        ('[{"file": "a.cpp"}]', 'neither command nor arguments')]:
+        db.write_text(text)
+        with pytest.raises(ConfigError, match=match):
+            compile_commands_entry(db)
+
+
+def test_compile_command_flags_rejects_an_unclosed_quote():
+    """#74: shlex.split raised ValueError out of the flags path."""
+    with pytest.raises(ConfigError, match='cannot split'):
+        compile_command_flags({'command': "c++ -DX='a -c a.cpp"})
+
+
+def test_compile_command_flags_needs_a_command():
+    """#74: an entry with neither key is a ConfigError, not a KeyError."""
+    with pytest.raises(ConfigError, match='command must be a string'):
+        compile_command_flags({'directory': '/tmp'})
+
+
 @pytest.mark.parametrize('version, std', [
     ((18, 1, 3), '-std=gnu++26'),
     ((23, 1, 2), '-std=gnu++26'),

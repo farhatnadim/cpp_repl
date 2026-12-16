@@ -739,6 +739,13 @@ class Config:
             except OSError as e:
                 raise ConfigError(f'cannot write the state directory {self.state} ({e.strerror}): set '
                                   'XDG_STATE_HOME to a writable directory') from None
+            # mkdir(exist_ok=True) accepts a directory that already exists,
+            # also a read-only one; the first input would end with a
+            # PermissionError traceback instead of one line.
+            dirs = (self.state, self.home, self.tmp, self.inputs)
+            if not all(d.stat().st_mode & 0o222 for d in dirs):
+                raise ConfigError(f'the state directory {self.state} is read-only: set XDG_STATE_HOME '
+                                  'to a writable directory')
             _prune(self.tmp, days=7)
             # A live session replays its inputs from here, however old it is.
             _prune(self.inputs, days=7, ended=session_ended)

@@ -96,6 +96,22 @@ def test_libcxx_needs_its_runtime(tmp_path, monkeypatch):
     assert cfg.runtime is None and not cfg.prologue[0].startswith('%lib')
 
 
+def test_a_read_only_state_directory_is_an_error(tmp_path, monkeypatch):
+    """README.md: one line and exit 2, not a PermissionError traceback on the
+    first input of a session whose state directory is read-only."""
+    state = tmp_path / 'state' / 'cpp-repl'
+    # A session ran here before: mkdir(exist_ok=True) accepts these, also
+    # when they are read-only, and the first write is what fails.
+    for name in ('home', 'tmp', 'inputs'):
+        (state / name).mkdir(parents=True)
+        (state / name).chmod(0o555)
+    state.chmod(0o555)
+    monkeypatch.setenv('XDG_STATE_HOME', str(tmp_path / 'state'))
+    fake = Path(__file__).resolve().parent / 'fake_clang_repl.py'
+    with pytest.raises(ConfigError, match=r'state directory .* is read-only'):
+        Config(Options(cwd=tmp_path, no_config=True, clang_repl=str(fake)))
+
+
 def test_a_header_included_first_is_a_prelude(tmp_path):
     """-include FILE, on the command line or in a build's compile command,
     is parsed before the first input like the preludes, and named by

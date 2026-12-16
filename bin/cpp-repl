@@ -6,6 +6,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'src'))
 
+from cpp_repl.pyversion import check_python  # noqa: E402
+
+check_python()  # before cpp_repl.cli: config.py imports tomllib, which is 3.11+
+
 from cpp_repl.cli import main  # noqa: E402
 
 sys.exit(main())
